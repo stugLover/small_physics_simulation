@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.10)
+
+project(MyProject)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
+
+add_executable(openglcalisma src/main.cpp src/glad.c
+    src/window.cpp src/shader.cpp src/object.cpp src/renderer.cpp)
+
+target_include_directories(openglcalisma PRIVATE include)
+
+find_package(OpenGL REQUIRED)
+find_package(glfw3 REQUIRED)
+
+target_link_libraries(openglcalisma PRIVATE OpenGL::GL glfw)
