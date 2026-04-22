@@ -10,6 +10,7 @@ public:
 
     void compileShader(const char *vertexPath, const char *fragmentPath);
     void useShader();
+    GLuint getShaderProgram() const;
 private:
     GLuint shaderProgram;
 };

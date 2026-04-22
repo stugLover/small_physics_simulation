@@ -3,6 +3,8 @@
 
 #include <glm/glm.hpp>
 #include <vector>
+#include <shader.h>
+#include <object.h>
 
 class Renderer {
 public:
@@ -10,7 +12,7 @@ public:
     ~Renderer();
 
     void initialize();
-    void render();
+    void render(Shader *shader, Object *object);
 private:
     unsigned int VAO, VBO;
 };

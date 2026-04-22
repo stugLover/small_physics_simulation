@@ -1,6 +1,11 @@
 #include <renderer.h>
 
 #include <glad/glad.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <shader.h>
+
 
 Renderer::Renderer() {
 
@@ -32,7 +37,14 @@ void Renderer::initialize() {
     glBindVertexArray(0);
 }
 
-void Renderer::render() {
+void Renderer::render(Shader *shader, Object *object) {
+    shader->useShader();
+    glm::mat4 model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(object->getPosition().x, object->getPosition().y, 0.0f));
+    model = glm::scale(model, glm::vec3(0.5f, 0.5f, 1.0f));
+    int modelLoc = glGetUniformLocation(shader->getShaderProgram(), "model");
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);

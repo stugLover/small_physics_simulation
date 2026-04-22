@@ -6,7 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 add_executable(openglcalisma src/main.cpp src/glad.c
-    src/window.cpp src/shader.cpp src/object.cpp src/renderer.cpp)
+    src/window.cpp src/shader.cpp src/object.cpp src/renderer.cpp
+    src/physics.cpp)
 
 target_include_directories(openglcalisma PRIVATE include)
 

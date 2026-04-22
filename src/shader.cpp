@@ -42,3 +42,7 @@ void Shader::compileShader(const char *vertexPath, const char *fragmentPath) {
 void Shader::useShader() {
     glUseProgram(shaderProgram);
 }
+
+GLuint Shader::getShaderProgram() const {
+    return shaderProgram;
+}
