@@ -8,13 +8,29 @@
 #include <shader.h>
 #include <renderer.h>
 #include <physics.h>
-
-Shader shader;
-Renderer renderer;
-Object object1;
-Physics physics;
+#include <vector>
+#include <memory>
 
 int main() {
+    Shader shader;
+    Renderer renderer;
+    Physics physics;
+    std::vector<Object*> objects;
+    for (int i = 0; i < 3; i++) {
+        Object *obj = new Object();
+        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
+        std::vector<glm::vec2> vertices = {
+            glm::vec2(-0.25f, -0.25f),
+            glm::vec2(0.25f, -0.25f),
+            glm::vec2(0.25f, 0.25f),
+            glm::vec2(-0.25f, 0.25f)
+        };
+        obj->setPosition(i * 1.0f -1.0f, 0.0f);
+        collider->setVertices(vertices);
+        obj->setCollider(std::move(collider));
+        objects.push_back(obj);
+    }
+
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return -1;
@@ -48,8 +64,9 @@ int main() {
     GLfloat deltaTime = 0.0f;
     GLfloat lastFrame = glfwGetTime();
 
-    object1.setPosition(1.0f, 0.0f);
     physics.setGravity(-2.0f);
+    GLfloat v_x = 0.5f;
+    //objects[0]->setVelocity(v_x, 0.0f);
     
     while (!window.shouldClose())
     {
@@ -62,22 +79,27 @@ int main() {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        physics.handleMovement(&object1, deltaTime);
-        physics.applyGravity(&object1, deltaTime);
-        if (object1.getPosition().y < -1.0f) {
-            object1.setPosition(object1.getPosition().x, 7.0f);
-            object1.setVelocity(0.0f, 0.0f);
+        physics.checkCollisions(objects);
+        physics.handleMovement(objects, deltaTime);
+        /*physics.applyGravity(objects, deltaTime);
+        for (auto obj : objects) {
+            if (obj->getPosition().y < -1.0f) {
+                obj->setPosition(obj->getPosition().x, 7.0f);
+                obj->setVelocity(0.0f, 0.0f);
+            }
+        }*/
+        for (auto collision : physics.collisions) {
+            std::cout << "Collision detected between objects at positions (" << collision.object1->getPosition().x << ", " << collision.object1->getPosition().y << ") and (" << collision.object2->getPosition().x << ", " << collision.object2->getPosition().y << ")" << std::endl;
         }
-        renderer.render(&shader, &object1);
+
+        std::cout << "v:" << objects[0]->getVelocity().x << " " << objects[0]->getVelocity().y << std::endl;
+        std::cout << "p:" << objects[0]->getPosition().x << " " << objects[0]->getPosition().y << std::endl;
+        std::cout << "dt:" << deltaTime << std::endl;
+        renderer.render(&shader, objects);
 
         window.swapBuffers();
     }
     
-
-    object1.~Object();
-    renderer.~Renderer();
-    shader.~Shader();
-    window.~Window();
     glfwTerminate();
     return 0;
 }

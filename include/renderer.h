@@ -5,6 +5,7 @@
 #include <vector>
 #include <shader.h>
 #include <object.h>
+#include <vector>
 
 class Renderer {
 public:
@@ -13,6 +14,7 @@ public:
 
     void initialize();
     void render(Shader *shader, Object *object);
+    void render(Shader *shader, std::vector<Object*> &objects);
 private:
     unsigned int VAO, VBO;
 };
