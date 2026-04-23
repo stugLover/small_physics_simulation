@@ -43,7 +43,16 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
         auto *object1 = objects[i];
         for (int j = i + 1; j < objects.size(); j++) {
             auto *object2 = objects[j];
-            if (object1->getShape() == CIRCLE && object2->getShape() == CIRCLE) {}
+            if (object1->getShape() == CIRCLE && object2->getShape() == CIRCLE) {
+                CircleCollider *collider1 = static_cast<CircleCollider*>(object1->getCollider().get());
+                CircleCollider *collider2 = static_cast<CircleCollider*>(object2->getCollider().get());
+                glm::vec2 pos1 = object1->getPosition();
+                glm::vec2 pos2 = object2->getPosition();
+                float radiusSum = collider1->getRadius() + collider2->getRadius();
+                if (glm::distance(pos1, pos2) < radiusSum) {
+                    collisions.push_back({object1, object2, glm::normalize(pos2 - pos1), radiusSum - glm::distance(pos1, pos2)});
+                }
+            }
             if (object1->getShape() == POLYGON && object2->getShape() == POLYGON) {
                 PolygonCollider *collider1 = static_cast<PolygonCollider*>(object1->getCollider().get());
                 PolygonCollider *collider2 = static_cast<PolygonCollider*>(object2->getCollider().get());

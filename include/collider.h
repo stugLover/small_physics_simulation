@@ -10,10 +10,11 @@ public:
     Collider();
     virtual ~Collider() = default;
 
-    virtual std::vector<glm::vec2> getLocalVertices() = 0;
-    virtual std::vector<glm::vec2> getWorldVertices(glm::vec2 position) = 0;
+    virtual std::vector<glm::vec2> getLocalVertices() {};
+    virtual std::vector<glm::vec2> getWorldVertices(glm::vec2 position) {};
 
-    virtual void setVertices(const std::vector<glm::vec2>& vertices) = 0;
+    virtual void setVertices(const std::vector<glm::vec2>& vertices) {};
+    virtual void setRadius(GLfloat radius) {};
 };
 
 class PolygonCollider : public Collider {

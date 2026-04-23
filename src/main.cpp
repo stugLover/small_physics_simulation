@@ -16,6 +16,7 @@ int main() {
     Renderer renderer;
     Physics physics;
     std::vector<Object*> objects;
+    std::vector<Object*> circularObjects;
     for (int i = 0; i < 3; i++) {
         Object *obj = new Object();
         std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
@@ -27,6 +28,16 @@ int main() {
         };
         obj->setPosition(i * 1.0f -1.0f, 0.0f);
         collider->setVertices(vertices);
+        obj->setCollider(std::move(collider));
+        objects.push_back(obj);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        Object *obj = new Object();
+        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new CircleCollider());
+        obj->setShape(CIRCLE);
+        obj->setPosition(i * 1.0f -1.0f, 1.0f);
+        collider->setRadius(0.25f);
         obj->setCollider(std::move(collider));
         objects.push_back(obj);
     }
@@ -65,8 +76,6 @@ int main() {
     GLfloat lastFrame = glfwGetTime();
 
     physics.setGravity(-2.0f);
-    GLfloat v_x = 0.5f;
-    //objects[0]->setVelocity(v_x, 0.0f);
     
     while (!window.shouldClose())
     {
@@ -92,9 +101,6 @@ int main() {
             std::cout << "Collision detected between objects at positions (" << collision.object1->getPosition().x << ", " << collision.object1->getPosition().y << ") and (" << collision.object2->getPosition().x << ", " << collision.object2->getPosition().y << ")" << std::endl;
         }
 
-        std::cout << "v:" << objects[0]->getVelocity().x << " " << objects[0]->getVelocity().y << std::endl;
-        std::cout << "p:" << objects[0]->getPosition().x << " " << objects[0]->getPosition().y << std::endl;
-        std::cout << "dt:" << deltaTime << std::endl;
         renderer.render(&shader, objects);
 
         window.swapBuffers();
