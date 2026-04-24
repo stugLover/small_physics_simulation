@@ -31,7 +31,6 @@ int main() {
         obj->setCollider(std::move(collider));
         objects.push_back(obj);
     }
-
     for (int i = 0; i < 3; i++) {
         Object *obj = new Object();
         std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new CircleCollider());
@@ -87,6 +86,8 @@ int main() {
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        objects[0]->setPosition(objects[0]->getPosition().x, std::sin(glfwGetTime()));
 
         physics.checkCollisions(objects);
         physics.handleMovement(objects, deltaTime);

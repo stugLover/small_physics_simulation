@@ -2,6 +2,8 @@
 
 #include <collider.h>
 #include <iostream>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/norm.hpp>
 
 Physics::Physics() {
 
@@ -43,6 +45,9 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
         auto *object1 = objects[i];
         for (int j = i + 1; j < objects.size(); j++) {
             auto *object2 = objects[j];
+
+            // Circle x Circle
+
             if (object1->getShape() == CIRCLE && object2->getShape() == CIRCLE) {
                 CircleCollider *collider1 = static_cast<CircleCollider*>(object1->getCollider().get());
                 CircleCollider *collider2 = static_cast<CircleCollider*>(object2->getCollider().get());
@@ -53,6 +58,9 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                     collisions.push_back({object1, object2, glm::normalize(pos2 - pos1), radiusSum - glm::distance(pos1, pos2)});
                 }
             }
+
+            // Polygon x Polygon
+
             if (object1->getShape() == POLYGON && object2->getShape() == POLYGON) {
                 PolygonCollider *collider1 = static_cast<PolygonCollider*>(object1->getCollider().get());
                 PolygonCollider *collider2 = static_cast<PolygonCollider*>(object2->getCollider().get());
@@ -90,8 +98,96 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                     collisions.push_back({object1, object2, glm::vec2(0.0f, 1.0f), 0.0f});
                 }
             }
-            if (object1->getShape() == CIRCLE && object2->getShape() == POLYGON) {}
-            if (object1->getShape() == POLYGON && object2->getShape() == CIRCLE) {}
+
+            // Circle x Polygon
+            
+            if (object1->getShape() == CIRCLE && object2->getShape() == POLYGON) {
+                CircleCollider *collider1 = static_cast<CircleCollider*>(object1->getCollider().get());
+                PolygonCollider *collider2 = static_cast<PolygonCollider*>(object2->getCollider().get());
+                auto vertices = collider2->getWorldVertices(object2->getPosition());
+                bool collided = true;
+                for (size_t k = 0; k < vertices.size(); k++) {
+                    glm::vec2 edge = vertices[(k+1) % vertices.size()] - vertices[k];
+                    glm::vec2 axis = glm::vec2(-edge.y, edge.x);
+                    axis = glm::normalize(axis);
+
+                    GLfloat min1, max1, min2, max2;
+                    projectCircle(object1->getPosition(), collider1->getRadius(), axis, min1, max1);
+                    projectPolygon(vertices, axis, min2, max2);
+                    if (max1 <= min2 || max2 <= min1) {
+                        collided = false;
+                        break;
+                    }
+                }
+                if (collided) {
+                    glm::vec2 closestVertex = vertices[0];
+                    GLfloat closestDistSq = glm::length2(object1->getPosition() - closestVertex);
+                    for (auto &vertex : vertices) {
+                        GLfloat distSq = glm::length2(object1->getPosition() - vertex);
+                        if (distSq < closestDistSq) {
+                            closestDistSq = distSq;
+                            closestVertex = vertex;
+                        }
+                    }
+                    glm::vec2 axis = closestVertex - object1->getPosition();
+                    axis = glm::normalize(axis);
+                    GLfloat min1, max1, min2, max2;
+                    projectCircle(object1->getPosition(), collider1->getRadius(), axis, min1, max1);
+                    projectPolygon(vertices, axis, min2, max2);
+                    if (max1 <= min2 || max2 <= min1) {
+                        collided = false;
+                        break;
+                    }
+                }
+                if (collided) {
+                    collisions.push_back({object1, object2, glm::vec2(0.0f, 1.0f), 0.0f});
+                }
+            }
+
+            // Polygon x Circle
+
+            if (object1->getShape() == POLYGON && object2->getShape() == CIRCLE) {
+                CircleCollider *collider2 = static_cast<CircleCollider*>(object2->getCollider().get());
+                PolygonCollider *collider1 = static_cast<PolygonCollider*>(object1->getCollider().get());
+                auto vertices = collider1->getWorldVertices(object1->getPosition());
+                bool collided = true;
+                for (size_t k = 0; k < vertices.size(); k++) {
+                    glm::vec2 edge = vertices[(k+1) % vertices.size()] - vertices[k];
+                    glm::vec2 axis = glm::vec2(-edge.y, edge.x);
+                    axis = glm::normalize(axis);
+
+                    GLfloat min1, max1, min2, max2;
+                    projectCircle(object2->getPosition(), collider2->getRadius(), axis, min1, max1);
+                    projectPolygon(vertices, axis, min2, max2);
+                    if (max1 <= min2 || max2 <= min1) {
+                        collided = false;
+                        break;
+                    }
+                }
+                if (collided) {
+                    glm::vec2 closestVertex = vertices[0];
+                    GLfloat closestDistSq = glm::length2(object2->getPosition() - closestVertex);
+                    for (auto &vertex : vertices) {
+                        GLfloat distSq = glm::length2(object2->getPosition() - vertex);
+                        if (distSq < closestDistSq) {
+                            closestDistSq = distSq;
+                            closestVertex = vertex;
+                        }
+                    }
+                    glm::vec2 axis = closestVertex - object2->getPosition();
+                    axis = glm::normalize(axis);
+                    GLfloat min1, max1, min2, max2;
+                    projectCircle(object1->getPosition(), collider2->getRadius(), axis, min1, max1);
+                    projectPolygon(vertices, axis, min2, max2);
+                    if (max1 <= min2 || max2 <= min1) {
+                        collided = false;
+                        break;
+                    }
+                }
+                if (collided) {
+                    collisions.push_back({object2, object1, glm::vec2(0.0f, 1.0f), 0.0f});
+                }
+            }
         }
     }
 }
@@ -111,4 +207,10 @@ void Physics::projectPolygon(const std::vector<glm::vec2> &vertices, const glm::
             max = projection;
         }
     }
+}
+
+void Physics::projectCircle(glm::vec2 center, GLfloat radius, glm::vec2 axis, GLfloat &min, GLfloat &max) {
+    GLfloat c = glm::dot(center, axis);
+    min = c - radius;
+    max = c + radius;
 }

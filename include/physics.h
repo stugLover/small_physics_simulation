@@ -32,6 +32,7 @@ private:
     GLfloat gravity = -9.81f;
 
     void projectPolygon(const std::vector<glm::vec2> &vertices, const glm::vec2 &axis, GLfloat &min, GLfloat &max);
+    void projectCircle(glm::vec2 center, GLfloat radius, glm::vec2 axis, GLfloat &min, GLfloat &max);
 };
 
 
