@@ -10,36 +10,13 @@
 #include <physics.h>
 #include <vector>
 #include <memory>
+#include <iomanip>
 
 int main() {
     Shader shader;
     Renderer renderer;
     Physics physics;
-    std::vector<Object*> objects;
-    std::vector<Object*> circularObjects;
-    for (int i = 0; i < 3; i++) {
-        Object *obj = new Object();
-        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
-        std::vector<glm::vec2> vertices = {
-            glm::vec2(-0.25f, -0.25f),
-            glm::vec2(0.25f, -0.25f),
-            glm::vec2(0.25f, 0.25f),
-            glm::vec2(-0.25f, 0.25f)
-        };
-        obj->setPosition(i * 1.0f -1.0f, 0.0f);
-        collider->setVertices(vertices);
-        obj->setCollider(std::move(collider));
-        objects.push_back(obj);
-    }
-    for (int i = 0; i < 3; i++) {
-        Object *obj = new Object();
-        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new CircleCollider());
-        obj->setShape(CIRCLE);
-        obj->setPosition(i * 1.0f -1.0f, 1.0f);
-        collider->setRadius(0.25f);
-        obj->setCollider(std::move(collider));
-        objects.push_back(obj);
-    }
+    std::vector<std::unique_ptr<Object>> objects;
 
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
@@ -57,7 +34,22 @@ int main() {
         return -1;
     }
 
+    for (int i = 0; i < 3; i++) {
+        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object());
+        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new CircleCollider());
+        obj->setShape(CIRCLE);
+        obj->setPosition(i * 1.0f -1.0f, 0.0f);
+        collider->setRadius(0.25f);
+        obj->setCollider(std::move(collider));
+        obj->texture.loadTexture("../sekibankikafa.png");
+        objects.push_back(std::move(obj));
+    }
+
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glDisable(GL_DEPTH_TEST);
 
     shader.compileShader("../shaders/shader.vert", "../shaders/shader.frag");
     renderer.initialize();
@@ -73,8 +65,6 @@ int main() {
 
     GLfloat deltaTime = 0.0f;
     GLfloat lastFrame = glfwGetTime();
-
-    physics.setGravity(-2.0f);
     
     while (!window.shouldClose())
     {
@@ -87,20 +77,15 @@ int main() {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        objects[0]->setPosition(objects[0]->getPosition().x, std::sin(glfwGetTime()));
+        objects[0]->setPosition(std::sin(glfwGetTime()), objects[0]->getPosition().y);
 
-        physics.checkCollisions(objects);
-        physics.handleMovement(objects, deltaTime);
-        /*physics.applyGravity(objects, deltaTime);
-        for (auto obj : objects) {
-            if (obj->getPosition().y < -1.0f) {
-                obj->setPosition(obj->getPosition().x, 7.0f);
-                obj->setVelocity(0.0f, 0.0f);
-            }
-        }*/
         for (auto collision : physics.collisions) {
-            std::cout << "Collision detected between objects at positions (" << collision.object1->getPosition().x << ", " << collision.object1->getPosition().y << ") and (" << collision.object2->getPosition().x << ", " << collision.object2->getPosition().y << ")" << std::endl;
+            Object *obj1 = collision.object1;
+            Object *obj2 = collision.object2;
+            std::cout << std::setprecision(17) << collision.penetrationDepth << std::endl;
         }
+        if (physics.collisions.empty()) std::cout << "NO COLLISION" << std::endl;
+        physics.update(objects, deltaTime);
 
         renderer.render(&shader, objects);
 

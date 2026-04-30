@@ -6,6 +6,8 @@
 #include <collider.h>
 #include <memory>
 
+#include "texture.h"
+
 enum objectShape {
     CIRCLE,
     POLYGON
@@ -15,6 +17,8 @@ class Object {
 public:
     Object();
     ~Object();
+
+    Texture texture;
 
     glm::vec2 getPosition();
     glm::vec2 getVelocity();
