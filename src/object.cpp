@@ -1,7 +1,7 @@
 #include <object.h>
 
-Object::Object() : position(0.0f, 0.0f), velocity(0.0f, 0.0f), mass(1.0f) , shape(POLYGON) {
-
+Object::Object(GLfloat mass) : position(0.0f, 0.0f), velocity(0.0f, 0.0f), shape(POLYGON), rotation(0.0f) {
+    this->mass = mass;
 }
 
 Object::~Object() {
@@ -14,6 +14,14 @@ glm::vec2 Object::getPosition() {
 
 glm::vec2 Object::getVelocity() {
     return velocity;
+}
+
+GLfloat Object::getMass() {
+    return mass;
+}
+
+GLfloat Object::getRotation() {
+    return rotation;
 }
 
 std::unique_ptr<Collider>& Object::getCollider() {
@@ -30,6 +38,14 @@ void Object::setPosition(GLfloat x, GLfloat y) {
 
 void Object::setVelocity(GLfloat x, GLfloat y) {
     velocity = glm::vec2(x, y);
+}
+
+void Object::setMass(GLfloat m) {
+    mass = m;
+}
+
+void Object::setRotation(GLfloat r) {
+    rotation = r;
 }
 
 void Object::setCollider(std::unique_ptr<Collider> collider) {

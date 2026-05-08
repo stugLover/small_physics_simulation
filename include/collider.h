@@ -4,6 +4,8 @@
 #include <glad/glad.h>
 #include <vector>
 #include <glm/glm.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/rotate_vector.hpp>
 
 class Collider {
 public:
@@ -11,7 +13,7 @@ public:
     virtual ~Collider() = default;
 
     virtual std::vector<glm::vec2> getLocalVertices() {};
-    virtual std::vector<glm::vec2> getWorldVertices(glm::vec2 position) {};
+    virtual std::vector<glm::vec2> getWorldVertices(glm::vec2 position, GLfloat rotation) {};
 
     virtual void setVertices(const std::vector<glm::vec2>& vertices) {};
     virtual void setRadius(GLfloat radius) {};
@@ -23,7 +25,7 @@ public:
     ~PolygonCollider();
 
     std::vector<glm::vec2> getLocalVertices();
-    std::vector<glm::vec2> getWorldVertices(glm::vec2 position);
+    std::vector<glm::vec2> getWorldVertices(glm::vec2 position, GLfloat rotation);
     void setVertices(const std::vector<glm::vec2>& vertices);
 private:
     std::vector<glm::vec2> vertices;

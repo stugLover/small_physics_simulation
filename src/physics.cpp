@@ -6,7 +6,7 @@
 #include <glm/gtx/norm.hpp>
 
 Physics::Physics() {
-    
+
 }
 
 Physics::~Physics() {
@@ -19,9 +19,9 @@ void Physics::update(std::vector<std::unique_ptr<Object>> &objects, GLfloat delt
     for (auto &obj : objects) {
         objectRefs.push_back(obj.get());
     }
-    applyGravity(objectRefs, deltaTime);
     handleMovement(objectRefs, deltaTime);
     checkCollisions(objectRefs);
+    handleCollisions();
 }
 
 void Physics::handleMovement(Object *object, GLfloat deltaTime) {
@@ -33,20 +33,7 @@ void Physics::handleMovement(Object *object, GLfloat deltaTime) {
 
 void Physics::handleMovement(std::vector<Object*> &objects, GLfloat deltaTime) {
     for (auto *object : objects) {
-        glm::vec2 newPos = object->getPosition() + object->getVelocity() * deltaTime;
-        object->setPosition(newPos.x, newPos.y);
-    }
-}
-
-void Physics::applyGravity(Object *object, GLfloat deltaTime) {
-    auto v = object->getVelocity();
-    v.y += gravity * deltaTime;
-    object->setVelocity(v.x, v.y);
-}
-
-void Physics::applyGravity(std::vector<Object*> &objects, GLfloat deltaTime) {
-    for (auto *object : objects) {
-        applyGravity(object, deltaTime);
+        handleMovement(object, deltaTime);
     }
 }
 
@@ -84,8 +71,8 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
             if (object1->getShape() == POLYGON && object2->getShape() == POLYGON) {
                 PolygonCollider *collider1 = static_cast<PolygonCollider*>(object1->getCollider().get());
                 PolygonCollider *collider2 = static_cast<PolygonCollider*>(object2->getCollider().get());
-                auto vertices1 = collider1->getWorldVertices(object1->getPosition());
-                auto vertices2 = collider2->getWorldVertices(object2->getPosition());
+                auto vertices1 = collider1->getWorldVertices(object1->getPosition(), object1->getRotation());
+                auto vertices2 = collider2->getWorldVertices(object2->getPosition(), object2->getRotation());
                 bool collided = true;
 
                 GLfloat minOverlap = std::numeric_limits<GLfloat>::max();
@@ -144,7 +131,7 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
             if (object1->getShape() == CIRCLE && object2->getShape() == POLYGON) {
                 CircleCollider *collider1 = static_cast<CircleCollider*>(object1->getCollider().get());
                 PolygonCollider *collider2 = static_cast<PolygonCollider*>(object2->getCollider().get());
-                auto vertices = collider2->getWorldVertices(object2->getPosition());
+                auto vertices = collider2->getWorldVertices(object2->getPosition(), object2->getRotation());
                 bool collided = true;
 
                 GLfloat minOverlap = std::numeric_limits<GLfloat>::max();
@@ -208,7 +195,7 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
             if (object1->getShape() == POLYGON && object2->getShape() == CIRCLE) {
                 PolygonCollider *collider1 = static_cast<PolygonCollider*>(object1->getCollider().get());
                 CircleCollider *collider2 = static_cast<CircleCollider*>(object2->getCollider().get());
-                auto vertices = collider1->getWorldVertices(object1->getPosition());
+                auto vertices = collider1->getWorldVertices(object1->getPosition(), object1->getRotation());
                 bool collided = true;
 
                 GLfloat minOverlap = std::numeric_limits<GLfloat>::max();
@@ -265,6 +252,59 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                 }
             }
         }
+    }
+}
+
+void Physics::handleCollisions() {
+    for (const auto &collision : collisions) {
+        auto obj1 = collision.object1;
+        auto obj2 = collision.object2;
+
+        glm::vec2 normal = collision.collisionNormal;
+        GLfloat depth = collision.penetrationDepth;
+
+        GLfloat invMass1, invMass2;
+
+        if (obj1->getMass() == 0) invMass1 = 0;
+        else invMass1 = 1.0f / obj1->getMass();
+        if (obj2->getMass() == 0) invMass2 = 0;
+        else invMass2 = 1.0f / obj2->getMass();
+
+        GLfloat totalInvMass = invMass1 + invMass2;
+        if (totalInvMass == 0) continue;
+
+
+        // Position Correction
+
+        glm::vec2 correction = normal * depth;
+
+        obj1->setPosition(obj1->getPosition().x - (correction.x * (invMass1 / totalInvMass)), obj1->getPosition().y - (correction.y * (invMass1 / totalInvMass)));
+        obj2->setPosition(obj2->getPosition().x + (correction.x * (invMass2 / totalInvMass)), obj2->getPosition().y + (correction.y * (invMass2 / totalInvMass)));
+
+
+        // Momentum Conservation
+
+        glm::vec2 v1 = obj1->getVelocity();
+        glm::vec2 v2 = obj2->getVelocity();
+
+        glm::vec2 relativeVelocity = v2 - v1;
+
+        GLfloat velocityAlongNormal = glm::dot(relativeVelocity, normal);
+
+        if (velocityAlongNormal > 0.0f) continue;
+
+        GLfloat restitution = 1.0f;
+
+        GLfloat j = -(1.0f + restitution) * velocityAlongNormal;
+        j /= totalInvMass;
+
+        glm::vec2 impulse = j * normal;
+
+        v1 -= invMass1 * impulse;
+        v2 += invMass2 * impulse;
+
+        obj1->setVelocity(v1.x, v1.y);
+        obj2->setVelocity(v2.x, v2.y);
     }
 }
 

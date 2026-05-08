@@ -16,10 +16,11 @@ std::vector<glm::vec2> PolygonCollider::getLocalVertices() {
     return vertices;
 }
 
-std::vector<glm::vec2> PolygonCollider::getWorldVertices(glm::vec2 position) {
+std::vector<glm::vec2> PolygonCollider::getWorldVertices(glm::vec2 position, GLfloat rotation) {
     std::vector<glm::vec2> worldVertices;
     for (auto vertex : vertices) {
-        worldVertices.push_back(vertex + position);
+        glm::vec2 rotatedVertex = glm::rotate(vertex, rotation);
+        worldVertices.push_back(rotatedVertex + position);
     }
     return worldVertices;
 }

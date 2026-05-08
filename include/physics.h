@@ -24,10 +24,9 @@ public:
 
     void handleMovement(Object *object, GLfloat deltaTime);
     void handleMovement(std::vector<Object*> &objects, GLfloat deltaTime);
-    void applyGravity(Object *object, GLfloat deltaTime);
-    void applyGravity(std::vector<Object*> &objects, GLfloat deltaTime);
 
     void checkCollisions(std::vector<Object*> &objects);
+    void handleCollisions();
 
     void setGravity(GLfloat g = -9.80665f);
 private:

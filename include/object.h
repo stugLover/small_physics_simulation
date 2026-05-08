@@ -13,25 +13,36 @@ enum objectShape {
     POLYGON
 };
 
+struct Force {
+    glm::vec2 force;
+    glm::vec2 applicationPoint;
+};
+
 class Object {
 public:
-    Object();
+    Object(GLfloat mass);
     ~Object();
 
     Texture texture;
+    std::vector<Force> forces;
 
     glm::vec2 getPosition();
     glm::vec2 getVelocity();
+    GLfloat getMass();
+    GLfloat getRotation();
     std::unique_ptr<Collider>& getCollider();
     objectShape getShape();
     void setPosition(GLfloat x, GLfloat y);
     void setVelocity(GLfloat x, GLfloat y);
+    void setMass(GLfloat m);
+    void setRotation(GLfloat r);
     void setCollider(std::unique_ptr<Collider> collider);
     void setShape(objectShape shape);
 private:
     glm::vec2 position;
     glm::vec2 velocity;
     GLfloat mass;
+    GLfloat rotation;
     std::unique_ptr<Collider> collider;
     objectShape shape;
 };

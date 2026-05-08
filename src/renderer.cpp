@@ -6,7 +6,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <shader.h>
 
-
 Renderer::Renderer() {
 
 }
@@ -44,6 +43,7 @@ void Renderer::render(Shader *shader, Object *object) {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, glm::vec3(object->getPosition().x, object->getPosition().y, 0.0f));
     model = glm::scale(model, glm::vec3(0.5f, 0.5f, 1.0f));
+    model = glm::rotate(model, object->getRotation(), glm::vec3(0.0f, 0.0f, 1.0f));
     int modelLoc = glGetUniformLocation(shader->getShaderProgram(), "model");
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
@@ -61,13 +61,14 @@ void Renderer::render(Shader *shader, std::vector<std::unique_ptr<Object>> &obje
         glm::mat4 model = glm::mat4(1.0f);
         model = glm::translate(model, glm::vec3(objRef->getPosition().x, objRef->getPosition().y, 0.0f));
         model = glm::scale(model, glm::vec3(0.5f, 0.5f, 1.0f));
+        model = glm::rotate(model, object->getRotation(), glm::vec3(0.0f, 0.0f, 1.0f));
         int modelLoc = glGetUniformLocation(shader->getShaderProgram(), "model");
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+
+        glBindTexture(GL_TEXTURE_2D, object->texture.getTexture());
 
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
-
-        glBindTexture(GL_TEXTURE_2D, object->texture.getTexture());
     }
 }

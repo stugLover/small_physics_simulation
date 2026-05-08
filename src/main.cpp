@@ -34,19 +34,33 @@ int main() {
         return -1;
     }
 
-    for (int i = 0; i < 3; i++) {
-        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object());
-        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new CircleCollider());
-        obj->setShape(CIRCLE);
-        obj->setPosition(i * 1.0f -1.0f, 0.0f);
-        collider->setRadius(0.25f);
+    for (int i = 0; i < 4; i++) {
+        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f));
+        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
+        obj->setShape(POLYGON);
+        obj->setPosition(i * 1.0f -1.5f, 0.0f);
+        std::vector<glm::vec2> colliderVertices = {
+        glm::vec2(0.25, 0.25f), glm::vec2(0.25f, -0.25f),
+        glm::vec2(-0.25f, 0.25f), glm::vec2(-0.25f, -0.25f)
+        };
+        collider->setVertices(colliderVertices);
         obj->setCollider(std::move(collider));
-        obj->texture.loadTexture("../sekibankikafa.png");
+        obj->texture.loadTexture("../crate_0.png");
         objects.push_back(std::move(obj));
     }
 
+    objects[0]->setMass(0.0f);
+    objects[1]->setMass(7.0f);
+    objects[2]->setMass(3.0f);
+    objects[3]->setMass(0.0f);
+
+    objects[1]->setRotation(3.1415f / 4.0f);
+    //objects[1]->setPosition(objects[1]->getPosition().x, 0.325f);
+
     glEnable(GL_DEPTH_TEST);
+
     glEnable(GL_BLEND);
+    
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     glDisable(GL_DEPTH_TEST);
@@ -65,6 +79,10 @@ int main() {
 
     GLfloat deltaTime = 0.0f;
     GLfloat lastFrame = glfwGetTime();
+
+    physics.setGravity(0.0f);
+
+    objects[1]->setVelocity(0.5f, 0.0f);
     
     while (!window.shouldClose())
     {
@@ -77,14 +95,8 @@ int main() {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        objects[0]->setPosition(std::sin(glfwGetTime()), objects[0]->getPosition().y);
-
-        for (auto collision : physics.collisions) {
-            Object *obj1 = collision.object1;
-            Object *obj2 = collision.object2;
-            std::cout << std::setprecision(17) << collision.penetrationDepth << std::endl;
-        }
-        if (physics.collisions.empty()) std::cout << "NO COLLISION" << std::endl;
+        std::cout << "v_1=" << objects[1]->getVelocity().x <<
+        std::endl << "v_2=" << objects[2]->getVelocity().x << std::endl;
         physics.update(objects, deltaTime);
 
         renderer.render(&shader, objects);
