@@ -24,6 +24,10 @@ GLfloat Object::getRotation() {
     return rotation;
 }
 
+GLfloat Object::getAngularVelocity() {
+    return angularVelocity;
+}
+
 std::unique_ptr<Collider>& Object::getCollider() {
     return collider;
 }
@@ -46,6 +50,10 @@ void Object::setMass(GLfloat m) {
 
 void Object::setRotation(GLfloat r) {
     rotation = r;
+}
+
+void Object::setAngularVelocity(GLfloat w) {
+    angularVelocity = w;
 }
 
 void Object::setCollider(std::unique_ptr<Collider> collider) {

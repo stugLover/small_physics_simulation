@@ -27,8 +27,13 @@ void Physics::update(std::vector<std::unique_ptr<Object>> &objects, GLfloat delt
 void Physics::handleMovement(Object *object, GLfloat deltaTime) {
     auto p = object->getPosition();
     auto v = object->getVelocity();
+    auto r = object->getRotation();
+    auto w = object->getAngularVelocity();
     p += v * deltaTime;
+    r += w * deltaTime;
+    r = std::fmod(r, 2.0f * 3.1415927f);
     object->setPosition(p.x, p.y);
+    object->setRotation(r);
 }
 
 void Physics::handleMovement(std::vector<Object*> &objects, GLfloat deltaTime) {

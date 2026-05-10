@@ -30,19 +30,23 @@ public:
     glm::vec2 getVelocity();
     GLfloat getMass();
     GLfloat getRotation();
+    GLfloat getAngularVelocity();
     std::unique_ptr<Collider>& getCollider();
     objectShape getShape();
     void setPosition(GLfloat x, GLfloat y);
     void setVelocity(GLfloat x, GLfloat y);
     void setMass(GLfloat m);
     void setRotation(GLfloat r);
+    void setAngularVelocity(GLfloat w);
     void setCollider(std::unique_ptr<Collider> collider);
     void setShape(objectShape shape);
 private:
     glm::vec2 position;
     glm::vec2 velocity;
     GLfloat mass;
+    GLfloat momentOfInertia = 1.0f;
     GLfloat rotation;
+    GLfloat angularVelocity;
     std::unique_ptr<Collider> collider;
     objectShape shape;
 };

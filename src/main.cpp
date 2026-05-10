@@ -54,9 +54,6 @@ int main() {
     objects[2]->setMass(3.0f);
     objects[3]->setMass(0.0f);
 
-    objects[1]->setRotation(3.1415f / 4.0f);
-    //objects[1]->setPosition(objects[1]->getPosition().x, 0.325f);
-
     glEnable(GL_DEPTH_TEST);
 
     glEnable(GL_BLEND);
@@ -83,6 +80,7 @@ int main() {
     physics.setGravity(0.0f);
 
     objects[1]->setVelocity(0.5f, 0.0f);
+    objects[1]->setAngularVelocity(1);
     
     while (!window.shouldClose())
     {
