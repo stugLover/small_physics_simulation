@@ -15,7 +15,7 @@ void Texture::loadTexture(std::string imageAdress) {
     unsigned error = lodepng::decode(image, width, height, imageAdress);
 
     if (error) {
-        std::cout << "FAHHH" << std::endl;
+        std::cout << "Error while loading the image: " << error << std::endl;
     }
 
     glGenTextures(1, &texture);

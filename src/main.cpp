@@ -2,15 +2,13 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <window.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <shader.h>
 #include <renderer.h>
 #include <physics.h>
 #include <vector>
 #include <memory>
-#include <iomanip>
+#include <iomanip> // for std::setprecision
 
 int main() {
     Shader shader;
@@ -37,7 +35,6 @@ int main() {
     for (int i = 0; i < 4; i++) {
         std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f));
         std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
-        obj->setShape(POLYGON);
         obj->setPosition(i * 1.0f -1.5f, 0.0f);
         std::vector<glm::vec2> colliderVertices = {
         glm::vec2(0.25, 0.25f), glm::vec2(0.25f, -0.25f),
@@ -50,9 +47,11 @@ int main() {
     }
 
     objects[0]->setMass(0.0f);
-    objects[1]->setMass(7.0f);
-    objects[2]->setMass(3.0f);
+    objects[0]->setMomentOfInertia(0.0f);
+    objects[1]->setMass(10.0f);
+    objects[2]->setMass(1.0f);
     objects[3]->setMass(0.0f);
+    objects[3]->setMomentOfInertia(0.0f);
 
     glEnable(GL_DEPTH_TEST);
 
@@ -70,17 +69,16 @@ int main() {
     int projectionLoc = glGetUniformLocation(shader.getShaderProgram(), "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
     glm::mat4 view = glm::mat4(1.0f);
-    view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+    view = glm::translate(view, glm::vec3(0.0f, 0.0f, -5.0f));
     int viewLoc = glGetUniformLocation(shader.getShaderProgram(), "view");
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
 
     GLfloat deltaTime = 0.0f;
     GLfloat lastFrame = glfwGetTime();
 
-    physics.setGravity(0.0f);
+    physics.setGravity(glm::vec2(0.0f));
 
-    objects[1]->setVelocity(0.5f, 0.0f);
-    objects[1]->setAngularVelocity(1);
+    //objects[1]->setPosition(objects[1]->getPosition().x, 0.0f);
     
     while (!window.shouldClose())
     {
@@ -91,10 +89,11 @@ int main() {
         lastFrame = currentFrame;
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);    
 
-        std::cout << "v_1=" << objects[1]->getVelocity().x <<
-        std::endl << "v_2=" << objects[2]->getVelocity().x << std::endl;
+        /*std::cout << "v_1=" << objects[1]->getVelocity().y <<
+        std::endl << "v_2=" << objects[2]->getVelocity().x << std::endl;*/
+        objects[1]->forces.push_back({glm::vec2(1.0f, 0.0f), objects[1]->getPosition()});
         physics.update(objects, deltaTime);
 
         renderer.render(&shader, objects);

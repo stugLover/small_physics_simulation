@@ -29,6 +29,7 @@ public:
     glm::vec2 getPosition();
     glm::vec2 getVelocity();
     GLfloat getMass();
+    GLfloat getMomentOfInertia();
     GLfloat getRotation();
     GLfloat getAngularVelocity();
     std::unique_ptr<Collider>& getCollider();
@@ -36,6 +37,7 @@ public:
     void setPosition(GLfloat x, GLfloat y);
     void setVelocity(GLfloat x, GLfloat y);
     void setMass(GLfloat m);
+    void setMomentOfInertia(GLfloat I);
     void setRotation(GLfloat r);
     void setAngularVelocity(GLfloat w);
     void setCollider(std::unique_ptr<Collider> collider);

@@ -19,9 +19,46 @@ void Physics::update(std::vector<std::unique_ptr<Object>> &objects, GLfloat delt
     for (auto &obj : objects) {
         objectRefs.push_back(obj.get());
     }
+    handleForces(objectRefs, deltaTime);
     handleMovement(objectRefs, deltaTime);
     checkCollisions(objectRefs);
     handleCollisions();
+}
+
+void Physics::handleForces(Object *object, GLfloat deltaTime) {
+    glm::vec2 netForce(0.0f);
+    GLfloat netTorque = 0.0f;
+    for (size_t i = 0; i < object->forces.size(); ++i) {
+        glm::vec2 F = object->forces[i].force;
+        netForce += F;
+        glm::vec2 r = object->forces[i].applicationPoint - object->getPosition();
+        netTorque += cross(r, F);
+    }
+
+    GLfloat m = object->getMass();
+    GLfloat I = object->getMomentOfInertia();
+
+    if (m != 0) {
+        glm::vec2 acceleration = (1 / m) * netForce;
+        glm::vec2 newVelocity = object->getVelocity();
+        newVelocity += acceleration * deltaTime;
+        object->setVelocity(newVelocity.x, newVelocity.y);
+    }
+
+    if (I != 0) {
+        GLfloat angularAcceleration = (1 / I) * netTorque;
+        GLfloat newAngularVelocity = object->getAngularVelocity();
+        newAngularVelocity += angularAcceleration * deltaTime;
+        object->setAngularVelocity(newAngularVelocity);
+    }
+
+    object->forces.clear();
+}
+
+void Physics::handleForces(std::vector<Object*> &objects, GLfloat deltaTime) {
+    for (auto *object : objects) {
+        handleForces(object, deltaTime);
+    }
 }
 
 void Physics::handleMovement(Object *object, GLfloat deltaTime) {
@@ -66,7 +103,10 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                     glm::vec2 normal;
                     if (glm::length2(delta) > 0.000001f) normal = glm::normalize(delta);
                     else normal = glm::vec2(1.0f, 0.0f);
-                    collisions.push_back({object1, object2, normal, radiusSum - distance});
+                    glm::vec2 point1 = pos1 + normal * r1;
+                    glm::vec2 point2 = pos2 - normal * r2;
+                    glm::vec2 collisionPoint = (point1 + point2) * 0.5f;
+                    collisions.push_back({object1, object2, normal, radiusSum - distance, collisionPoint});
                 }
             }
 
@@ -126,7 +166,31 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                         smallestAxis = -smallestAxis;
                     }
 
-                    collisions.push_back({object1, object2, smallestAxis, minOverlap});
+                    std::vector<glm::vec2> contactPoints;
+                    for (const auto &vertex : vertices1) {
+                        if (pointInPolygon(vertex, vertices2)) {
+                            contactPoints.push_back(vertex);
+                        }
+                    }
+
+                    for (const auto &vertex : vertices2) {
+                        if (pointInPolygon(vertex, vertices1)) {
+                            contactPoints.push_back(vertex);
+                        }
+                    }
+
+                    glm::vec2 collisionPoint(0.0f);
+                    if (!contactPoints.empty()) {
+                        for (const auto &point : contactPoints) {
+                            collisionPoint += point;
+                        }
+                        collisionPoint /= static_cast<float>(contactPoints.size());
+                    }
+                    else {
+                        collisionPoint = object1->getPosition() + smallestAxis * (minOverlap * 0.5f);
+                    }
+
+                    collisions.push_back({object1, object2, smallestAxis, minOverlap, collisionPoint});
                 }
             }
 
@@ -190,7 +254,22 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                 if (collided) {
                     glm::vec2 direction = object2->getPosition() - object1->getPosition();
                     if (glm::dot(direction, smallestAxis) < 0.0f) smallestAxis = -smallestAxis;
-                    collisions.push_back({object1, object2, smallestAxis, minOverlap});
+
+                    glm::vec2 contactPoint;
+                    GLfloat minDistSq = std::numeric_limits<GLfloat>::max();
+                    for (size_t k = 0; k < vertices.size(); k++) {
+                        glm::vec2 a = vertices[k];
+                        glm::vec2 b = vertices[(k+1) % vertices.size()];
+
+                        glm::vec2 closest = closestPointOnSegment(object1->getPosition(), a, b);
+                        GLfloat d = glm::length2(object1->getPosition() - closest);
+
+                        if (d < minDistSq) {
+                            minDistSq = d;
+                            contactPoint = closest;
+                        }
+                    }
+                    collisions.push_back({object1, object2, smallestAxis, minOverlap, contactPoint});
                 }
             }
 
@@ -253,7 +332,21 @@ void Physics::checkCollisions(std::vector<Object*> &objects) {
                 if (collided) {
                     glm::vec2 direction = object2->getPosition() - object1->getPosition();
                     if (glm::dot(direction, smallestAxis) < 0.0f) smallestAxis = -smallestAxis;
-                    collisions.push_back({object1, object2, smallestAxis, minOverlap});
+
+                    glm::vec2 contactPoint;
+                    GLfloat minDistSq = std::numeric_limits<GLfloat>::max();
+                    for (size_t k = 0; k < vertices.size(); k++) {
+                        glm::vec2 a = vertices[k];
+                        glm::vec2 b = vertices[(k+1) % vertices.size()];
+
+                        glm::vec2 closest = closestPointOnSegment(object2->getPosition(), a, b);
+                        GLfloat d = glm::length2(object2->getPosition() - closest);
+                        if (d < minDistSq) {
+                            minDistSq = d;
+                            contactPoint = closest;
+                        }
+                    } 
+                    collisions.push_back({object1, object2, smallestAxis, minOverlap, contactPoint});
                 }
             }
         }
@@ -278,6 +371,13 @@ void Physics::handleCollisions() {
         GLfloat totalInvMass = invMass1 + invMass2;
         if (totalInvMass == 0) continue;
 
+        GLfloat invInertia1, invInertia2;
+
+        if (obj1->getMomentOfInertia() == 0) invInertia1 = 0;
+        else invInertia1 = 1.0f / obj1->getMomentOfInertia();
+        if (obj2->getMomentOfInertia() == 0) invInertia2 = 0;
+        else invInertia2 = 1.0f / obj2->getMomentOfInertia();
+
 
         // Position Correction
 
@@ -292,15 +392,24 @@ void Physics::handleCollisions() {
         glm::vec2 v1 = obj1->getVelocity();
         glm::vec2 v2 = obj2->getVelocity();
 
-        glm::vec2 relativeVelocity = v2 - v1;
+        GLfloat w1 = obj1->getAngularVelocity();
+        GLfloat w2 = obj2->getAngularVelocity();
+
+        glm::vec2 r1 = collision.collisionPoint - obj1->getPosition();
+        glm::vec2 r2 = collision.collisionPoint - obj2->getPosition();
+
+        glm::vec2 relativeVelocity = (v2 + cross(w2, r2)) - (v1 + cross(w1, r1));
 
         GLfloat velocityAlongNormal = glm::dot(relativeVelocity, normal);
 
         if (velocityAlongNormal > 0.0f) continue;
 
-        GLfloat restitution = 1.0f;
+        GLfloat restitution = 0.991f;
 
         GLfloat j = -(1.0f + restitution) * velocityAlongNormal;
+        GLfloat r1CrossN = cross(r1, normal);
+        GLfloat r2CrossN = cross(r2, normal);
+        GLfloat denominator = totalInvMass + (r1CrossN * r1CrossN) * invInertia1 + (r2CrossN * r2CrossN) * invInertia2;
         j /= totalInvMass;
 
         glm::vec2 impulse = j * normal;
@@ -308,12 +417,18 @@ void Physics::handleCollisions() {
         v1 -= invMass1 * impulse;
         v2 += invMass2 * impulse;
 
+        w1 -= invInertia1 * cross(r1, impulse);
+        w2 += invInertia2 * cross(r2, impulse);
+
         obj1->setVelocity(v1.x, v1.y);
         obj2->setVelocity(v2.x, v2.y);
+        
+        obj1->setAngularVelocity(w1);
+        obj2->setAngularVelocity(w2);
     }
 }
 
-void Physics::setGravity(GLfloat g) {
+void Physics::setGravity(glm::vec2 g) {
     gravity = g;
 }
 
@@ -334,4 +449,35 @@ void Physics::projectCircle(glm::vec2 center, GLfloat radius, glm::vec2 axis, GL
     GLfloat c = glm::dot(center, axis);
     min = c - radius;
     max = c + radius;
+}
+
+bool Physics::pointInPolygon(const glm::vec2 &point, const std::vector<glm::vec2> &vertices) {
+    bool inside = false;
+
+    for (size_t i = 0, j = vertices.size() - 1; i < vertices.size(); j = i++) {
+        glm::vec2 vi = vertices[i];
+        glm::vec2 vj = vertices[j];
+
+        bool intersect = ((vi.y > point.y) != (vj.y > point.y)) &&
+                         (point.x < (vj.x - vi.x) * (point.y - vi.y) / (vj.y - vi.y) + vi.x);
+
+        if (intersect) inside = !inside;
+    }
+
+    return inside;
+}
+
+glm::vec2 Physics::closestPointOnSegment(const glm::vec2 &point, const glm::vec2 &a, const glm::vec2 &b) {
+    glm::vec2 ab = b - a;
+    GLfloat t = glm::dot(point - a, ab) / glm::dot(ab, ab);
+    t = std::max(0.0f, std::min(1.0f, t));
+    return a + t * ab;
+}
+
+GLfloat Physics::cross(const glm::vec2 &a, const glm::vec2 &b) {
+    return a.x * b.x - a.y * b.x;
+}
+
+glm::vec2 Physics::cross(GLfloat s, const glm::vec2 &v) {
+    return glm::vec2(-s * v.y, s * v.x);
 }

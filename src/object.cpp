@@ -1,6 +1,6 @@
 #include <object.h>
 
-Object::Object(GLfloat mass) : position(0.0f, 0.0f), velocity(0.0f, 0.0f), shape(POLYGON), rotation(0.0f) {
+Object::Object(GLfloat mass) : position(0.0f, 0.0f), velocity(0.0f, 0.0f), shape(POLYGON), rotation(0.0f), angularVelocity(0.0f) {
     this->mass = mass;
 }
 
@@ -18,6 +18,10 @@ glm::vec2 Object::getVelocity() {
 
 GLfloat Object::getMass() {
     return mass;
+}
+
+GLfloat Object::getMomentOfInertia() {
+    return momentOfInertia;
 }
 
 GLfloat Object::getRotation() {
@@ -45,7 +49,13 @@ void Object::setVelocity(GLfloat x, GLfloat y) {
 }
 
 void Object::setMass(GLfloat m) {
+    if (m < 0) m = 0.00001f;
     mass = m;
+}
+
+void Object::setMomentOfInertia(GLfloat I) {
+    if (I < 0) I = 0.00001f;
+    momentOfInertia = I;
 }
 
 void Object::setRotation(GLfloat r) {
