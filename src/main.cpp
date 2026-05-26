@@ -32,7 +32,7 @@ int main() {
         return -1;
     }
 
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 1; i++) {
         std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f));
         std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
         obj->setPosition(i * 1.0f -1.5f, 0.0f);
@@ -46,12 +46,13 @@ int main() {
         objects.push_back(std::move(obj));
     }
 
-    objects[0]->setMass(0.0f);
+    /*objects[0]->setMass(0.0f);
     objects[0]->setMomentOfInertia(0.0f);
-    objects[1]->setMass(10.0f);
+    objects[1]->setMass(1.0f);
     objects[2]->setMass(1.0f);
     objects[3]->setMass(0.0f);
     objects[3]->setMomentOfInertia(0.0f);
+    objects.pop_back();*/
 
     glEnable(GL_DEPTH_TEST);
 
@@ -78,7 +79,10 @@ int main() {
 
     physics.setGravity(glm::vec2(0.0f));
 
-    //objects[1]->setPosition(objects[1]->getPosition().x, 0.0f);
+    /*objects[1]->setPosition(-0.5f, 0.25f);
+    objects[1]->setAngularVelocity(0.0f);*/
+
+    objects[0]->setVelocity(0.0f, 0.5f);
     
     while (!window.shouldClose())
     {
@@ -93,7 +97,7 @@ int main() {
 
         /*std::cout << "v_1=" << objects[1]->getVelocity().y <<
         std::endl << "v_2=" << objects[2]->getVelocity().x << std::endl;*/
-        objects[1]->forces.push_back({glm::vec2(1.0f, 0.0f), objects[1]->getPosition()});
+        objects[0]->forces.push_back({-(objects[0]->getPosition() - glm::vec2(0.0f)), objects[0]->getPosition()});
         physics.update(objects, deltaTime);
 
         renderer.render(&shader, objects);

@@ -11,7 +11,7 @@ struct CollisionInfo {
     Object *object2;
     glm::vec2 collisionNormal;
     GLfloat penetrationDepth;
-    glm::vec2 collisionPoint;
+    std::vector<glm::vec2> contactPoints;
 };
 
 class Physics {
@@ -41,6 +41,7 @@ private:
     void projectPolygon(const std::vector<glm::vec2> &vertices, const glm::vec2 &axis, GLfloat &min, GLfloat &max);
     void projectCircle(glm::vec2 center, GLfloat radius, glm::vec2 axis, GLfloat &min, GLfloat &max);
 
+    bool segmentIntersect(const glm::vec2 &p1, const glm::vec2 &p2, const glm::vec2 &q1, const glm::vec2 &q2, glm::vec2 &intersection);
     bool pointInPolygon(const glm::vec2 &point, const std::vector<glm::vec2> &vertices);
     glm::vec2 closestPointOnSegment(const glm::vec2 &point, const glm::vec2 &a, const glm::vec2 &b);
 
