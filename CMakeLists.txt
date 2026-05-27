@@ -9,7 +9,7 @@ add_executable(openglcalisma src/main.cpp src/glad.c
     src/window.cpp src/shader.cpp src/object.cpp src/renderer.cpp
     src/physics/physics.cpp src/physics/forces_and_movement.cpp src/physics/collision_check.cpp 
     src/physics/collision_handling.cpp src/collider.cpp src/lodepng.cpp 
-    src/texture.cpp)
+    src/texture.cpp src/program.cpp)
 
 target_include_directories(openglcalisma PRIVATE include)
 

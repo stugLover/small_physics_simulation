@@ -9,19 +9,27 @@
 #include <vector>
 #include <memory>
 #include <iomanip> // for std::setprecision
+#include <program.h>
 
 int main() {
-    Shader shader;
+    /*Shader shader;
     Renderer renderer;
     Physics physics;
-    std::vector<std::unique_ptr<Object>> objects;
-
+    std::vector<std::unique_ptr<Object>> objects;*/
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return -1;
     }
 
-    Window window(800, 600, "OpenGL Window");
+    Program program;
+    if (!program.initialize()) {
+        std::cerr << "Failed to initialize program" << std::endl;
+        return -1;
+    }
+
+    program.run();
+
+    /*Window window(800, 600, "OpenGL Window");
     if (!window.initialize()) {
         std::cerr << "Failed to create window" << std::endl;
         return -1;
@@ -32,7 +40,7 @@ int main() {
         return -1;
     }
 
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < 4; i++) {
         std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f));
         std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
         obj->setPosition(i * 1.0f -1.5f, 0.0f);
@@ -46,13 +54,13 @@ int main() {
         objects.push_back(std::move(obj));
     }
 
-    /*objects[0]->setMass(0.0f);
+    objects[0]->setMass(0.0f);
     objects[0]->setMomentOfInertia(0.0f);
     objects[1]->setMass(1.0f);
-    objects[2]->setMass(1.0f);
+    objects[2]->setMass(10000.0f);
     objects[3]->setMass(0.0f);
     objects[3]->setMomentOfInertia(0.0f);
-    objects.pop_back();*/
+    objects.pop_back();
 
     glEnable(GL_DEPTH_TEST);
 
@@ -79,10 +87,9 @@ int main() {
 
     physics.setGravity(glm::vec2(0.0f));
 
-    /*objects[1]->setPosition(-0.5f, 0.25f);
-    objects[1]->setAngularVelocity(0.0f);*/
+    objects[2]->setVelocity(-0.2f, 0.0f);
 
-    objects[0]->setVelocity(0.0f, 0.5f);
+    size_t count = 0;
     
     while (!window.shouldClose())
     {
@@ -93,17 +100,18 @@ int main() {
         lastFrame = currentFrame;
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);    
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
 
-        /*std::cout << "v_1=" << objects[1]->getVelocity().y <<
-        std::endl << "v_2=" << objects[2]->getVelocity().x << std::endl;*/
-        objects[0]->forces.push_back({-(objects[0]->getPosition() - glm::vec2(0.0f)), objects[0]->getPosition()});
         physics.update(objects, deltaTime);
+        
+        if (physics.collisions.size() > 0) {
+            std::cout << "Total Collisions: " << ++count << std::endl; 
+        }
 
         renderer.render(&shader, objects);
 
         window.swapBuffers();
-    }
+    }*/
     
     glfwTerminate();
     return 0;
