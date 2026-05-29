@@ -1,0 +1,11 @@
+if anything goes wrong with gui (in different environments), check gui fragment shader first
+
+change 
+
+uniform float transparency = 1.0f;
+
+into
+
+uniform float transparency;
+
+and set it inside program initialization

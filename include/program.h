@@ -6,9 +6,11 @@
 #include "renderer.h"
 #include "shader.h"
 #include "physics.h"
+#include "gui.h"
 #include <array>
 #include <vector>
 #include <glm/gtc/type_ptr.hpp>
+#include <iomanip> // for std::setprecision
 
 enum ProgramState {
     MENU,
@@ -22,22 +24,27 @@ public:
 
     bool initialize();
     void run();
+
+    std::vector<bool> keys = std::vector<bool>(1024, false);
+    glm::vec2 mousePosition;
 private:
     void processInput(GLfloat deltaTime);
     void update(GLfloat deltaTime);
     void render();
 
-    std::array<bool, 1024> keys{};
-
     ProgramState state = MENU;
 
     Window window;
     Shader simShader;
-    // Shader guiShader;
+    Shader guiShader;
+    // GUI gui;
     Renderer renderer;
+    GUIRenderer guiRenderer;
     Physics physics;
 
     std::vector<std::unique_ptr<Object>> objects;
+
+    void tempFunction();
 };
 
 #endif // PROGRAM_H
