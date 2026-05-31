@@ -3,12 +3,16 @@
 void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void mouseCallback(GLFWwindow* window, double xpos, double ypos);
 bool isKeyPressedOnce(int key);
+bool isMouseButtonPressedOnce(int button);
 
 Button tempButton = {
-    Texture(), Texture(), Texture(),
-    glm::vec2(20.0f, 20.0f), 
+    Texture(),
+    Texture(),
+    Texture(),
+    glm::vec2(20.0f, 20.0f),
     glm::vec2(200.0f, 50.0f),
-    false, false
+    false,
+    false,
 };
 
 Program::Program() : window(800, 600, "OpenGL Window") {
@@ -70,11 +74,17 @@ bool Program::initialize() {
     projectionLoc = glGetUniformLocation(guiShader.getShaderProgram(), "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
-    tempButton.normalTexture.loadTexture("../yo.png");
+    gui.loadMenuButtons();
+
+    tempButton.normalTexture.loadTexture("../buton.png");
     tempButton.hoverTexture.loadTexture("../yo.png");
     tempButton.pressedTexture.loadTexture("../yo.png");
 
+    gui.menuButtons.push_back(tempButton);
+
     tempFunction();
+
+    
 
     return true;
 }
@@ -101,17 +111,33 @@ void Program::processInput(GLfloat deltaTime) {
     if (state == MENU) {
         if (isKeyPressedOnce(GLFW_KEY_ENTER)) {
             state = RUNNING;
+            std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(0.0f));
+            obj->setMomentOfInertia(0.0f);
+            std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
+            std::vector<glm::vec2> vertices = {
+                glm::vec2(-5.0f, 0.1f),
+                glm::vec2(5.0f, 0.1f),
+                glm::vec2(5.0f, -0.1f),
+                glm::vec2(-5.0f, -0.1f)
+            };
+            collider->setVertices(vertices);
+            obj->setCollider(std::move(collider));
+            obj->texture.loadTexture("../crate_0.png");
+            objects.push_back(std::move(obj));
+            objects.back()->setPosition(0.0f, -1.5f);
         }
-        if (isKeyPressedOnce(GLFW_KEY_E)) {
-            int transparencyLoc = glGetUniformLocation(guiShader.getShaderProgram(), "transparency");
-            glUniform1f(transparencyLoc, 0.5f);
+        if (mousePosition.x >= gui.menuButtons[0].position.x && mousePosition.x < gui.menuButtons[0].position.x + gui.menuButtons[0].size.x &&
+            mousePosition.y >= gui.menuButtons[0].position.y && mousePosition.y < gui.menuButtons[0].position.y + gui.menuButtons[0].size.y) {
+            if (isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) std::cout << "yohooo" << std::endl;
         }
     } else if (state == RUNNING) {
         if (isKeyPressedOnce(GLFW_KEY_ENTER)) {
             state = MENU;
+            objects.clear();
         }
         if (isKeyPressedOnce(GLFW_KEY_SPACE)) {
             tempFunction();
+            objects.back()->setVelocity(0.0f, -0.5f);
         }
         if (isKeyPressedOnce(GLFW_KEY_BACKSPACE)) {
             if (!objects.empty()) {
@@ -136,7 +162,7 @@ void Program::render() {
     if (state == RUNNING) {
         renderer.render(&simShader, objects);
     } else if (state == MENU) {
-        guiRenderer.render(&guiShader, tempButton);
+        guiRenderer.render(&guiShader, gui.menuButtons);
     }
 }
 
@@ -178,5 +204,13 @@ bool isKeyPressedOnce(int key) {
     bool isPressed = glfwGetKey(glfwGetCurrentContext(), key) == GLFW_PRESS;
     bool wasPressed = previousKeys[key];
     previousKeys[key] = isPressed;
+    return isPressed && !wasPressed;
+}
+
+bool isMouseButtonPressedOnce(int button) {
+    static std::vector<bool> previousButtons(8, false);
+    bool isPressed = glfwGetMouseButton(glfwGetCurrentContext(), button) == GLFW_PRESS;
+    bool wasPressed = previousButtons[button];
+    previousButtons[button] = isPressed;
     return isPressed && !wasPressed;
 }

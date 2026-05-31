@@ -33,8 +33,6 @@ void GUIRenderer::initialize() {
 }
 
 void GUIRenderer::render(Shader *guiShader, Button &button) {
-    guiShader->useShader();
-
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, glm::vec3(button.position.x, button.position.y, 0.0f));
     model = glm::scale(model, glm::vec3(button.size.x, button.size.y, 1.0f));
@@ -46,4 +44,11 @@ void GUIRenderer::render(Shader *guiShader, Button &button) {
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
+}
+
+void GUIRenderer::render(Shader *guiShader, std::vector<Button> &buttons) {
+    guiShader->useShader();
+    for (auto &button : buttons) {
+        render(guiShader, button);
+    }
 }

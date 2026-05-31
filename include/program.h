@@ -37,7 +37,7 @@ private:
     Window window;
     Shader simShader;
     Shader guiShader;
-    // GUI gui;
+    GUI gui;
     Renderer renderer;
     GUIRenderer guiRenderer;
     Physics physics;
