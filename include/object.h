@@ -33,6 +33,7 @@ public:
     GLfloat getRotation();
     GLfloat getAngularVelocity();
     std::unique_ptr<Collider>& getCollider();
+    glm::vec2 getSize();
     objectShape getShape();
     void setPosition(GLfloat x, GLfloat y);
     void setVelocity(GLfloat x, GLfloat y);
@@ -41,6 +42,7 @@ public:
     void setRotation(GLfloat r);
     void setAngularVelocity(GLfloat w);
     void setCollider(std::unique_ptr<Collider> collider);
+    void setSize(GLfloat width, GLfloat height);
     void setShape(objectShape shape);
 private:
     glm::vec2 position;
@@ -50,6 +52,7 @@ private:
     GLfloat rotation;
     GLfloat angularVelocity;
     std::unique_ptr<Collider> collider;
+    glm::vec2 size;
     objectShape shape;
 };
 

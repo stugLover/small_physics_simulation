@@ -36,6 +36,10 @@ std::unique_ptr<Collider>& Object::getCollider() {
     return collider;
 }
 
+glm::vec2 Object::getSize() {
+    return size;
+}
+
 objectShape Object::getShape() {
     return shape;
 }
@@ -68,6 +72,14 @@ void Object::setAngularVelocity(GLfloat w) {
 
 void Object::setCollider(std::unique_ptr<Collider> collider) {
     this->collider = std::move(collider);
+}
+
+void Object::setSize(GLfloat width, GLfloat height) {
+    if (width < 0) width = 0.00001f;
+    if (height < 0) height = 0.00001f;
+    if (width > 100.0f) width = 100.0f;
+    if (height > 100.0f) height = 100.0f;
+    size = glm::vec2(width, height);
 }
 
 void Object::setShape(objectShape shape) {
