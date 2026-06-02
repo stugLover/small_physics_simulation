@@ -27,10 +27,15 @@ public:
 
     std::vector<bool> keys = std::vector<bool>(1024, false);
     glm::vec2 mousePosition;
+
+    void setProgramState(ProgramState newState) {
+        state = newState;
+    }
 private:
     void processInput(GLfloat deltaTime);
     void update(GLfloat deltaTime);
     void render();
+    void readAndExecuteGUIInput();
 
     ProgramState state = MENU;
 

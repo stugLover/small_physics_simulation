@@ -5,20 +5,29 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <unordered_map>
-#include <functional>
+
+enum ButtonType : uint8_t {
+    START_SIMULATION,
+    EXIT
+};
 
 struct Button {
     Texture normalTexture;
     Texture hoverTexture;
-    Texture pressedTexture;
 
     glm::vec2 position;
     glm::vec2 size;
 
-    bool isHovered;
-    bool isPressed;
+    bool isHovered = false;
 
-    GLuint functionID;
+    ButtonType type;
+
+    bool checkHover(const glm::vec2 &point) {
+        bool hovered = point.x >= position.x && point.x <= position.x + size.x &&
+                       point.y >= position.y && point.y <= position.y + size.y;
+        isHovered = hovered;
+        return hovered;
+    }
 };
 
 struct Glyph {
@@ -35,15 +44,13 @@ public:
     ~GUI();
 
     void loadMenuButtons();
-    void useMenuButtons();
 
     std::vector<Button> menuButtons;
-    std::vector<std::function<void()>> menuButtonFunctions;
     std::vector<Button> simulationButtons;
-    std::vector<std::function<void()>> simulationButtonFunctions;
     std::vector<std::string> texts;
 private:
     std::unordered_map<char, Glyph> glyphs;
+    void loadGlyphs();
 };
 
 #endif // GUI_H

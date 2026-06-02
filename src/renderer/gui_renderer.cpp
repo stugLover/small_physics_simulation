@@ -39,7 +39,11 @@ void GUIRenderer::render(Shader *guiShader, Button &button) {
     int modelLoc = glGetUniformLocation(guiShader->getShaderProgram(), "model");
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
-    glBindTexture(GL_TEXTURE_2D, button.normalTexture.getTexture());
+    if (button.isHovered) {
+        glBindTexture(GL_TEXTURE_2D, button.hoverTexture.getTexture());
+    } else {
+        glBindTexture(GL_TEXTURE_2D, button.normalTexture.getTexture());
+    }
 
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);

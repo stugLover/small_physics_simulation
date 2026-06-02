@@ -1,7 +1,6 @@
 #include "program.h"
 
 bool isKeyPressedOnce(int key);
-bool isMouseButtonPressedOnce(int button);
 
 void Program::processInput(GLfloat deltaTime) {
     if (keys[GLFW_KEY_ESCAPE]) {
@@ -25,10 +24,6 @@ void Program::processInput(GLfloat deltaTime) {
             obj->texture.loadTexture("../crate_0.png");
             objects.push_back(std::move(obj));
             objects.back()->setPosition(0.0f, -1.5f);
-        }
-        if (mousePosition.x >= gui.menuButtons[0].position.x && mousePosition.x < gui.menuButtons[0].position.x + gui.menuButtons[0].size.x &&
-            mousePosition.y >= gui.menuButtons[0].position.y && mousePosition.y < gui.menuButtons[0].position.y + gui.menuButtons[0].size.y) {
-            if (isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) gui.menuButtonFunctions[0]();
         }
     } else if (state == RUNNING) {
         if (isKeyPressedOnce(GLFW_KEY_ENTER)) {
@@ -55,13 +50,5 @@ bool isKeyPressedOnce(int key) {
     bool isPressed = glfwGetKey(glfwGetCurrentContext(), key) == GLFW_PRESS;
     bool wasPressed = previousKeys[key];
     previousKeys[key] = isPressed;
-    return isPressed && !wasPressed;
-}
-
-bool isMouseButtonPressedOnce(int button) {
-    static std::vector<bool> previousButtons(8, false);
-    bool isPressed = glfwGetMouseButton(glfwGetCurrentContext(), button) == GLFW_PRESS;
-    bool wasPressed = previousButtons[button];
-    previousButtons[button] = isPressed;
     return isPressed && !wasPressed;
 }

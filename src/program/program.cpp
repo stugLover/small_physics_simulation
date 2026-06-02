@@ -17,6 +17,7 @@ void Program::run() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
         processInput(deltaTime);
+        readAndExecuteGUIInput();
         update(deltaTime);
         render();
         window.swapBuffers();
@@ -30,7 +31,7 @@ void Program::update(GLfloat deltaTime) {
 }
 
 void Program::render() {
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClearColor(0.5f, 0.8f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
     if (state == RUNNING) {
         renderer.render(&simShader, objects);
