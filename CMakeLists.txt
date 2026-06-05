@@ -13,7 +13,7 @@ add_executable(openglcalisma src/main.cpp src/glad.c
     src/texture.cpp 
     src/program/program.cpp src/program/initialization.cpp src/program/input.cpp
     src/program/gui_requests.cpp
-    src/gui/gui.cpp src/gui/menu_buttons.cpp)
+    src/gui/gui.cpp src/gui/menu_buttons.cpp src/gui/simulation_buttons.cpp)
 
 target_include_directories(openglcalisma PRIVATE include)
 

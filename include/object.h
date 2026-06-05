@@ -20,7 +20,7 @@ struct Force {
 
 class Object {
 public:
-    Object(GLfloat mass);
+    Object(GLfloat mass = 1.0f, GLfloat momentOfInertia = 1.0f);
     ~Object();
 
     Texture texture;
@@ -48,7 +48,7 @@ private:
     glm::vec2 position;
     glm::vec2 velocity;
     GLfloat mass;
-    GLfloat momentOfInertia = 1.0f;
+    GLfloat momentOfInertia;
     GLfloat rotation;
     GLfloat angularVelocity;
     std::unique_ptr<Collider> collider;

@@ -22,6 +22,7 @@ void Program::run() {
         render();
         window.swapBuffers();
     }
+    glfwTerminate();
 }
 
 void Program::update(GLfloat deltaTime) {
@@ -35,13 +36,14 @@ void Program::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
     if (state == RUNNING) {
         renderer.render(&simShader, objects);
+        guiRenderer.render(&guiShader, gui.simulationButtons);
     } else if (state == MENU) {
         guiRenderer.render(&guiShader, gui.menuButtons);
     }
 }
 
 void Program::tempFunction() {
-    std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f));
+    std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f, 1.0f));
     std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
     std::vector<glm::vec2> vertices = {
         glm::vec2(-0.25f, -0.25f),
@@ -52,6 +54,6 @@ void Program::tempFunction() {
     obj->setSize(0.5f, 0.5f);
     collider->setVertices(vertices);
     obj->setCollider(std::move(collider));
-    obj->texture.loadTexture("../crate_0.png");
+    obj->texture.loadTexture("../assests/square.png");
     objects.push_back(std::move(obj));
 }

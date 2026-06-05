@@ -1,6 +1,6 @@
 #include "gui.h"
 
-Button button1 = {
+Button startSim = {
     Texture(),
     Texture(),
     glm::vec2(580.0f, 20.0f),
@@ -10,7 +10,7 @@ Button button1 = {
 };
 
 void GUI::loadMenuButtons() {
-    button1.normalTexture.loadTexture("../buton.png");
-    button1.hoverTexture.loadTexture("../reisen.png");
-    menuButtons.push_back(button1);
+    startSim.normalTexture.loadTexture("../buton.png");
+    startSim.hoverTexture.loadTexture("../reisen.png");
+    menuButtons.push_back(startSim);
 }

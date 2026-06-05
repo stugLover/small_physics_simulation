@@ -5,27 +5,83 @@ bool isMouseButtonPressedOnce(int button);
 void Program::readAndExecuteGUIInput() {
     if (state == MENU) {
         for (size_t i = 0; i < gui.menuButtons.size(); ++i) {
-            if (gui.menuButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
-                if (gui.menuButtons[i].type == START_SIMULATION) {
-                    state = RUNNING;
-                    std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(0.0f));
-                    obj->setMomentOfInertia(0.0f);
-                    std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
-                    std::vector<glm::vec2> vertices = {
-                        glm::vec2(-5.0f, 0.1f),
-                        glm::vec2(5.0f, 0.1f),
-                        glm::vec2(5.0f, -0.1f),
-                        glm::vec2(-5.0f, -0.1f)
-                    };
-                    collider->setVertices(vertices);
-                    obj->setSize(10.0f, 0.2f);
-                    obj->setCollider(std::move(collider));
-                    obj->texture.loadTexture("../crate_0.png");
-                    objects.push_back(std::move(obj));
-                    objects.back()->setPosition(0.0f, -1.5f);
-                } else if (gui.menuButtons[i].type == EXIT) {
-                    glfwSetWindowShouldClose(window.getHandle(), true);
-                }
+            switch (gui.menuButtons[i].type) {
+                case START_SIMULATION:
+                    if (gui.menuButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        state = RUNNING;
+                        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(0.0f, 0.0f));
+                        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
+                        std::vector<glm::vec2> vertices = {
+                            glm::vec2(-5.0f, 0.1f),
+                            glm::vec2(5.0f, 0.1f),
+                            glm::vec2(5.0f, -0.1f),
+                            glm::vec2(-5.0f, -0.1f)
+                        };
+                        collider->setVertices(vertices);
+                        obj->setSize(10.0f, 0.2f);
+                        obj->setCollider(std::move(collider));
+                        obj->texture.loadTexture("../crate_0.png");
+                        objects.push_back(std::move(obj));
+                        objects.back()->setPosition(0.0f, -1.5f);
+                        }
+                    break;
+                case EXIT:
+                    if (gui.menuButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        glfwSetWindowShouldClose(window.getHandle(), true);
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    else if (state == RUNNING) {
+        for (size_t i = 0; i < gui.simulationButtons.size(); ++i) {
+            switch (gui.simulationButtons[i].type) {
+                case RETURN_TO_MENU:
+                    if (gui.simulationButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        objects.clear();
+                        state = MENU;
+                    }
+                    break;
+                case CREATE_SQUARE:
+                    if (gui.simulationButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(1.0f, 1.0f));
+                        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
+                        std::vector<glm::vec2> vertices = {
+                            glm::vec2(-0.25f, 0.25f),
+                            glm::vec2(0.25f, 0.25f),
+                            glm::vec2(0.25f, -0.25f),
+                            glm::vec2(-0.25f, -0.25f)
+                        };
+                        collider->setVertices(vertices);
+                        obj->setSize(0.5f, 0.5f);
+                        obj->setCollider(std::move(collider));
+                        obj->texture.loadTexture("../assests/square.png");
+                        objects.push_back(std::move(obj));
+                        objects.back()->setPosition(0.0f, 0.0f);
+                    }
+                    break;
+                case CREATE_CIRCLE:
+                    if (gui.simulationButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(1.0f, 1.0f));
+                        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new CircleCollider());
+                        collider->setRadius(0.25f);
+                        obj->setShape(CIRCLE);
+                        obj->setSize(0.5f, 0.5f);
+                        obj->setCollider(std::move(collider));
+                        obj->texture.loadTexture("../assests/circle.png");
+                        objects.push_back(std::move(obj));
+                        objects.back()->setPosition(0.0f, 0.0f);
+                    }
+                    break;
+                case EXIT:
+                    if (gui.simulationButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        glfwSetWindowShouldClose(window.getHandle(), true);
+                    }
+                    break;
+                default:
+                    break;
             }
         }
     }

@@ -1,7 +1,8 @@
 #include <object.h>
 
-Object::Object(GLfloat mass) : position(0.0f, 0.0f), velocity(0.0f, 0.0f), shape(POLYGON), rotation(0.0f), angularVelocity(0.0f) {
+Object::Object(GLfloat mass, GLfloat momentOfInertia) : position(0.0f, 0.0f), velocity(0.0f, 0.0f), shape(POLYGON), rotation(0.0f), angularVelocity(0.0f) {
     this->mass = mass;
+    this->momentOfInertia = momentOfInertia;
 }
 
 Object::~Object() {

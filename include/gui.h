@@ -6,8 +6,11 @@
 #include <glm/glm.hpp>
 #include <unordered_map>
 
-enum ButtonType : uint8_t {
+enum ButtonType {
     START_SIMULATION,
+    RETURN_TO_MENU,
+    CREATE_SQUARE,
+    CREATE_CIRCLE,
     EXIT
 };
 
@@ -44,6 +47,7 @@ public:
     ~GUI();
 
     void loadMenuButtons();
+    void loadSimulationButtons();
 
     std::vector<Button> menuButtons;
     std::vector<Button> simulationButtons;

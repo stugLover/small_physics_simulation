@@ -55,6 +55,7 @@ bool Program::initialize() {
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
     gui.loadMenuButtons();
+    gui.loadSimulationButtons();
 
     return true;
 }
