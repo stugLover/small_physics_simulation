@@ -14,7 +14,8 @@
 
 enum ProgramState {
     MENU,
-    RUNNING
+    RUNNING,
+    PAUSE
 };
 
 class Program {

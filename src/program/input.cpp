@@ -10,14 +10,18 @@ void Program::processInput(GLfloat deltaTime) {
 
     }
     else if (state == RUNNING) {
-        if (isKeyPressedOnce(GLFW_KEY_1)) {
-            tempFunction();
-            objects.back()->setVelocity(0.0f, -0.5f);
-        }
         if (isKeyPressedOnce(GLFW_KEY_BACKSPACE)) {
             if (objects.size() > 1) {
                 objects.pop_back();
             }
+        }
+        if (isKeyPressedOnce(GLFW_KEY_SPACE)) {
+            state = PAUSE;
+        }
+    }
+    else if (state == PAUSE) {
+        if (isKeyPressedOnce(GLFW_KEY_SPACE)) {
+            state = RUNNING;
         }
     }
 }

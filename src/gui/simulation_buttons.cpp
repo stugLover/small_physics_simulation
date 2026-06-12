@@ -28,13 +28,13 @@ Button createCircle {
 };
 
 void GUI::loadSimulationButtons() {
-    returnMenu.normalTexture.loadTexture("../buton.png");
-    returnMenu.hoverTexture.loadTexture("../reisen.png");
+    returnMenu.normalTexture.loadTexture("../assets/buton_n.png");
+    returnMenu.hoverTexture.loadTexture("../assets/buton_h.png");
     simulationButtons.push_back(returnMenu);
-    createSquare.normalTexture.loadTexture("../buton.png");
-    createSquare.hoverTexture.loadTexture("../reisen.png");
+    createSquare.normalTexture.loadTexture("../assets/buton_n.png");
+    createSquare.hoverTexture.loadTexture("../assets/buton_h.png");
     simulationButtons.push_back(createSquare);
-    createCircle.normalTexture.loadTexture("../buton.png");
-    createCircle.hoverTexture.loadTexture("../reisen.png");
+    createCircle.normalTexture.loadTexture("../assets/buton_n.png");
+    createCircle.hoverTexture.loadTexture("../assets/buton_h.png");
     simulationButtons.push_back(createCircle);
 }

@@ -34,11 +34,11 @@ void Program::update(GLfloat deltaTime) {
 void Program::render() {
     glClearColor(0.5f, 0.8f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
-    if (state == RUNNING) {
+    if (state == MENU) {
+        guiRenderer.render(&guiShader, gui.menuButtons);
+    } else {
         renderer.render(&simShader, objects);
         guiRenderer.render(&guiShader, gui.simulationButtons);
-    } else if (state == MENU) {
-        guiRenderer.render(&guiShader, gui.menuButtons);
     }
 }
 
@@ -54,6 +54,6 @@ void Program::tempFunction() {
     obj->setSize(0.5f, 0.5f);
     collider->setVertices(vertices);
     obj->setCollider(std::move(collider));
-    obj->texture.loadTexture("../assests/square.png");
+    obj->texture.loadTexture("../assets/square.png");
     objects.push_back(std::move(obj));
 }

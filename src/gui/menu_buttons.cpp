@@ -10,7 +10,7 @@ Button startSim = {
 };
 
 void GUI::loadMenuButtons() {
-    startSim.normalTexture.loadTexture("../buton.png");
-    startSim.hoverTexture.loadTexture("../reisen.png");
+    startSim.normalTexture.loadTexture("../assets/buton_n.png");
+    startSim.hoverTexture.loadTexture("../assets/buton_h.png");
     menuButtons.push_back(startSim);
 }

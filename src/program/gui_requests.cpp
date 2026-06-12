@@ -35,7 +35,7 @@ void Program::readAndExecuteGUIInput() {
             }
         }
     }
-    else if (state == RUNNING) {
+    else {
         for (size_t i = 0; i < gui.simulationButtons.size(); ++i) {
             switch (gui.simulationButtons[i].type) {
                 case RETURN_TO_MENU:
@@ -57,7 +57,7 @@ void Program::readAndExecuteGUIInput() {
                         collider->setVertices(vertices);
                         obj->setSize(0.5f, 0.5f);
                         obj->setCollider(std::move(collider));
-                        obj->texture.loadTexture("../assests/square.png");
+                        obj->texture.loadTexture("../assets/square.png");
                         objects.push_back(std::move(obj));
                         objects.back()->setPosition(0.0f, 0.0f);
                     }
@@ -70,7 +70,7 @@ void Program::readAndExecuteGUIInput() {
                         obj->setShape(CIRCLE);
                         obj->setSize(0.5f, 0.5f);
                         obj->setCollider(std::move(collider));
-                        obj->texture.loadTexture("../assests/circle.png");
+                        obj->texture.loadTexture("../assets/circle.png");
                         objects.push_back(std::move(obj));
                         objects.back()->setPosition(0.0f, 0.0f);
                     }
