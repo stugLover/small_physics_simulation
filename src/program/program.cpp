@@ -18,6 +18,7 @@ void Program::run() {
         lastFrame = currentFrame;
         processInput(deltaTime);
         readAndExecuteGUIInput();
+        selectAndSetObjects();
         update(deltaTime);
         render();
         window.swapBuffers();
@@ -42,18 +43,21 @@ void Program::render() {
     }
 }
 
-void Program::tempFunction() {
-    std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(10.0f, 1.0f));
-    std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
-    std::vector<glm::vec2> vertices = {
-        glm::vec2(-0.25f, -0.25f),
-        glm::vec2(0.25f, -0.25f),
-        glm::vec2(0.25f, 0.25f),
-        glm::vec2(-0.25f, 0.25f)
-    };
-    obj->setSize(0.5f, 0.5f);
-    collider->setVertices(vertices);
-    obj->setCollider(std::move(collider));
-    obj->texture.loadTexture("../assets/square.png");
-    objects.push_back(std::move(obj));
+void Program::selectAndSetObjects() {
+    if (state == PAUSE1) {
+        int x;
+        if (objects.size() < 1) NULL;
+        else {
+            std::cout << "Select the object: ";
+            std::cin >> x;
+            GLfloat v_x;
+            GLfloat v_y;
+            std::cout << "Set Objects Velocity x: ";
+            std::cin >> v_x;
+            std::cout << "Set Objects Velocity y: ";
+            std::cin >> v_y;
+            objects[x]->setVelocity(v_x, v_y);
+        }
+        state = PAUSE0;
+    }
 }

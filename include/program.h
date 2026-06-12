@@ -15,7 +15,8 @@
 enum ProgramState {
     MENU,
     RUNNING,
-    PAUSE
+    PAUSE0,
+    PAUSE1
 };
 
 class Program {
@@ -50,7 +51,7 @@ private:
 
     std::vector<std::unique_ptr<Object>> objects;
 
-    void tempFunction();
+    void selectAndSetObjects();
 };
 
 #endif // PROGRAM_H

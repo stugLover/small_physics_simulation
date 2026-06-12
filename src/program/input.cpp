@@ -16,12 +16,15 @@ void Program::processInput(GLfloat deltaTime) {
             }
         }
         if (isKeyPressedOnce(GLFW_KEY_SPACE)) {
-            state = PAUSE;
+            state = PAUSE0;
         }
     }
-    else if (state == PAUSE) {
+    else if (state == PAUSE0) {
         if (isKeyPressedOnce(GLFW_KEY_SPACE)) {
             state = RUNNING;
+        }
+        if (isKeyPressedOnce(GLFW_KEY_P)) {
+            state = PAUSE1;
         }
     }
 }
