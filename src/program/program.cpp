@@ -34,12 +34,31 @@ void Program::update(GLfloat deltaTime) {
 
 void Program::render() {
     glClearColor(0.5f, 0.8f, 1.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); 
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (state == MENU) {
         guiRenderer.render(&guiShader, gui.menuButtons);
     } else {
-        renderer.render(&simShader, objects);
+        for (auto &obj : objects) {
+            if (obj->getShape() == POLYGON && obj->getCollider()->getLocalVertices().size() == 4) {
+                opaque_objs.push_back(obj.get());
+            }
+            else {
+                transparent_objs.push_back(obj.get());
+            }
+        }
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);
+        renderer.render(&simShader, opaque_objs);
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+        renderer.render(&simShader, transparent_objs);
+        glDepthMask(GL_TRUE);
+
         guiRenderer.render(&guiShader, gui.simulationButtons);
+        opaque_objs.clear();
+        transparent_objs.clear();
     }
 }
 

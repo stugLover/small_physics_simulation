@@ -50,6 +50,8 @@ private:
     Physics physics;
 
     std::vector<std::unique_ptr<Object>> objects;
+    std::vector<Object*> transparent_objs;
+    std::vector<Object*> opaque_objs;
 
     void selectAndSetObjects();
 };

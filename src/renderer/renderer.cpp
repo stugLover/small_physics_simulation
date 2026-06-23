@@ -51,10 +51,9 @@ void Renderer::render(Shader *shader, Object *object) {
     glBindVertexArray(0);
 }
 
-void Renderer::render(Shader *shader, std::vector<std::unique_ptr<Object>> &objects) {
+void Renderer::render(Shader *shader, const std::vector<Object*> &objects) {
     shader->useShader();
-    for (auto &object : objects) {
-        Object *objRef = object.get();
-        render(shader, objRef);
+    for (Object *obj : objects) {
+        render(shader, obj);
     }
 }
