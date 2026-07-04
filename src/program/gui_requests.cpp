@@ -6,7 +6,7 @@ void Program::readAndExecuteGUIInput() {
     if (state == MENU) {
         for (size_t i = 0; i < gui.menuButtons.size(); ++i) {
             switch (gui.menuButtons[i].type) {
-                case START_SIMULATION:
+                case START_EMPTY_SIMULATION:
                     if (gui.menuButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
                         state = RUNNING;
                         std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(0.0f, 0.0f));
@@ -25,6 +25,34 @@ void Program::readAndExecuteGUIInput() {
                         objects.back()->setPosition(0.0f, -1.5f);
                         }
                     break;
+                case START_SIMULATION_1:
+                    if (gui.menuButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
+                        state = RUNNING;
+                        std::unique_ptr<Object> obj = std::unique_ptr<Object>(new Object(0.0f, 0.0f));
+                        std::unique_ptr<Collider> collider = std::unique_ptr<Collider>(new PolygonCollider());
+                        std::vector<glm::vec2> vertices = {
+                            glm::vec2(-5.0f, 0.1f),
+                            glm::vec2(5.0f, 0.1f),
+                            glm::vec2(5.0f, -0.1f),
+                            glm::vec2(-5.0f, -0.1f)
+                        };
+                        collider->setVertices(vertices);
+                        obj->setSize(10.0f, 0.2f);
+                        obj->setCollider(std::move(collider));
+                        obj->texture.loadTexture("../crate_0.png");
+                        objects.push_back(std::move(obj));
+                        objects.back()->setPosition(0.0f, -1.5f);
+
+                        std::unique_ptr<Object> ball = std::unique_ptr<Object>(new Object(1.0f, 1.0f));
+                        std::unique_ptr<Collider> ballCollider = std::unique_ptr<Collider>(new CircleCollider());
+                        ballCollider->setRadius(0.25f);
+                        ball->setShape(CIRCLE);
+                        ball->setSize(0.5f, 0.5f);
+                        ball->setCollider(std::move(ballCollider));
+                        ball->texture.loadTexture("../assets/circle.png");
+                        objects.push_back(std::move(ball));
+                        objects.back()->setPosition(0.0f, 2.0f);
+                    }
                 case EXIT:
                     if (gui.menuButtons[i].checkHover(mousePosition) && isMouseButtonPressedOnce(GLFW_MOUSE_BUTTON_LEFT)) {
                         glfwSetWindowShouldClose(window.getHandle(), true);

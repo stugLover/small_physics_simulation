@@ -46,6 +46,7 @@ objectShape Object::getShape() {
 }
 
 void Object::setPosition(GLfloat x, GLfloat y) {
+    if (y < -1.5f) y = -1.49999f;
     position = glm::vec2(x, y);
 }
 

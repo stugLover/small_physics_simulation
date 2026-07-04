@@ -7,7 +7,8 @@
 #include <unordered_map>
 
 enum ButtonType {
-    START_SIMULATION,
+    START_EMPTY_SIMULATION,
+    START_SIMULATION_1,
     RETURN_TO_MENU,
     CREATE_SQUARE,
     CREATE_CIRCLE,
@@ -48,12 +49,15 @@ public:
 
     void loadMenuButtons();
     void loadSimulationButtons();
+    void loadFont();
 
     std::vector<Button> menuButtons;
     std::vector<Button> simulationButtons;
     std::vector<std::string> texts;
 private:
+    Texture font;
     std::unordered_map<char, Glyph> glyphs;
+
     void loadGlyphs();
 };
 
